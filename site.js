@@ -2,18 +2,3 @@ const routes={"/support":"<main class=\"wrap legal\"><div class=\"eyebrow\">We'r
 
 const route=location.pathname.replace(/\/$/,"")||"/";
 if(route!=="/"){document.getElementById("view").innerHTML=routes[route]||'<main class="wrap legal"><h1>Page not found</h1><p><a href="/">Return home</a></p></main>';document.title=route.slice(1).charAt(0).toUpperCase()+route.slice(2)+" — Pictopia";}
-if(route==="/"){
-const hero=document.getElementById("hero-screens"), gallery=document.getElementById("screenshot-gallery");
-function loadImage(url,alt,priority){const image=document.createElement("img");image.src=url;image.alt=alt;image.decoding="async";if(priority)image.fetchPriority="high";else image.loading="lazy";return image;}
-fetch("/api/screenshots").then(r=>{if(!r.ok)throw Error("Screenshots unavailable");return r.json();}).then(data=>{
-const urls=Array.isArray(data.screenshots)?data.screenshots.filter(u=>{try{const p=new URL(u);return p.protocol==="https:"&&p.hostname.endsWith(".mzstatic.com");}catch{return false;}}).slice(0,10):[];
-if(!urls.length)return;
-const first=loadImage(urls[0],"Pictopia App Store screenshot 1",true);
-first.addEventListener("load",()=>{hero.hidden=false;document.getElementById("hero-visual").classList.add("loaded");},{once:true});
-hero.append(first);
-if(first.complete&&first.naturalWidth){hero.hidden=false;document.getElementById("hero-visual").classList.add("loaded");}
-if(urls[1]){const second=loadImage(urls[1],"Pictopia App Store screenshot 2",true);second.addEventListener("error",()=>second.remove(),{once:true});hero.append(second);}
-urls.forEach((url,i)=>{const img=loadImage(url,"Pictopia App Store screenshot "+(i+1),false);img.addEventListener("error",()=>img.remove(),{once:true});gallery.append(img);});
-document.getElementById("screenshots").hidden=false;
-}).catch(()=>{});
-}
